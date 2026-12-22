@@ -1,0 +1,8 @@
+{
+  "name": "swift-webcrypto-example",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "sh build.sh", "dev": "wrangler dev" },
+  "dependencies": { "@bjorn3/browser_wasi_shim": "0.3.0" },
+  "devDependencies": { "wrangler": "^4.176.0" }
+}
