@@ -7,7 +7,7 @@ public protocol HashFunction: Sendable {
 
 extension HashFunction {
   public static func hash(_ data: [UInt8]) async throws(WebCryptoError) -> [UInt8] {
-    try await Host.subtleBytes("digest", [webCryptoName, JSUint8Array(data)])
+    try await Host.subtleBytes("digest", [webCryptoName, JSUint8Array(data).jsValue])
   }
 }
 
