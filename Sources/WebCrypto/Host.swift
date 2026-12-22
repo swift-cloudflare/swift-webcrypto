@@ -24,7 +24,8 @@ enum Host {
   }
 
   static func subtleBytes(_ method: String, _ arguments: [any ConvertibleToJSValue]) async throws(WebCryptoError) -> [UInt8] {
-    try bytes(await subtle(method, arguments))
+    let buffer = try await subtle(method, arguments)
+    return bytes(JSUint8Array(unsafelyWrapping: JSUint8Array.constructor!.new(buffer)))
   }
 
   static func subtleObject(_ method: String, _ arguments: [any ConvertibleToJSValue]) async throws(WebCryptoError) -> JSObject {
@@ -34,11 +35,11 @@ enum Host {
     return object
   }
 
-  static func bytes(_ arrayBuffer: JSValue) -> [UInt8] {
-    let view = JSUint8Array(unsafelyWrapping: JSUint8Array.constructor!.new(arrayBuffer))
-    return [UInt8](unsafeUninitializedCapacity: view.length) { buffer, count in
-      view.copyMemory(to: buffer)
-      count = view.length
+  static func bytes(_ view: JSUint8Array) -> [UInt8] {
+    let length = view.length
+    return unsafe [UInt8](unsafeUninitializedCapacity: length) { buffer, count in
+      unsafe view.copyMemory(to: buffer)
+      count = length
     }
   }
 

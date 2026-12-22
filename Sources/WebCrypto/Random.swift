@@ -12,7 +12,7 @@ public enum SecureRandom {
     while result.count < count {
       let chunk = JSUint8Array(length: min(count - result.count, maximumRequest))
       _ = crypto.getRandomValues!(chunk)
-      chunk.withUnsafeBytes { result.append(contentsOf: $0) }
+      result.append(contentsOf: Host.bytes(chunk))
     }
     return result
   }

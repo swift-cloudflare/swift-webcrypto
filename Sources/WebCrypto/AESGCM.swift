@@ -24,7 +24,11 @@ public enum AES {
       public let ciphertext: [UInt8]
       public let tag: [UInt8]
 
-      public init(nonce: Nonce, ciphertext: [UInt8], tag: [UInt8]) throws(WebCryptoError) {
+      public init(
+        nonce: Nonce,
+        ciphertext: [UInt8],
+        tag: [UInt8]
+      ) throws(WebCryptoError) {
         guard tag.count == tagByteCount else { throw .invalidSealedBox }
         self.nonce = nonce
         self.ciphertext = ciphertext
@@ -55,7 +59,9 @@ public enum AES {
 
       /// Omit `nonce` to use a random one.
       public func seal(
-        _ plaintext: [UInt8], nonce: Nonce? = nil, authenticating additionalData: [UInt8] = []
+        _ plaintext: [UInt8],
+        nonce: Nonce? = nil,
+        authenticating additionalData: [UInt8] = []
       ) async throws(WebCryptoError) -> SealedBox {
         let used: Nonce
         if let nonce { used = nonce } else { used = try Nonce() }
@@ -66,7 +72,8 @@ public enum AES {
       }
 
       public func open(
-        _ box: SealedBox, authenticating additionalData: [UInt8] = []
+        _ box: SealedBox,
+        authenticating additionalData: [UInt8] = []
       ) async throws(WebCryptoError) -> [UInt8] {
         do {
           return try await Host.subtleBytes(

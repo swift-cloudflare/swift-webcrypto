@@ -1,4 +1,5 @@
-// swift-tools-version:6.3
+// swift-tools-version:6.4
+
 import PackageDescription
 
 let package = Package(
@@ -6,7 +7,7 @@ let package = Package(
   platforms: [.macOS(.v15)],
   dependencies: [
     .package(name: "swift-webcrypto", path: "../.."),
-    .package(url: "https://github.com/swiftwasm/JavaScriptKit", from: "0.65.0"),
+    .package(url: "https://github.com/swiftwasm/JavaScriptKit.git", from: "0.65.0"),
   ],
   targets: [
     .executableTarget(
