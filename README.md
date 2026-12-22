@@ -17,6 +17,11 @@ let digest = try await SHA256.hash(opened)
 let mac = try await HMAC<SHA256>.Key(data: secret)
 let code = try await mac.authenticationCode(for: message)
 let valid = try await mac.isValid(code, for: message)
+
+let signer = try await ECDSA<P256, SHA256>.PrivateKey(pkcs8: der)
+let signature = try await signer.signature(for: message)
+let verifier = try await ECDSA<P256, SHA256>.PublicKey(x963: point)
+let genuine = try await verifier.isValid(signature, for: message)
 ```
 
 | | Web Crypto |
@@ -25,12 +30,14 @@ let valid = try await mac.isValid(code, for: message)
 | `SHA256`, `SHA384`, `SHA512` | `subtle.digest` |
 | `AES.GCM.Key` | `subtle.encrypt`, `subtle.decrypt` |
 | `HMAC<Hash>.Key` | `subtle.sign`, `subtle.verify` |
+| `ECDSA<Curve, Hash>.PrivateKey`, `.PublicKey` with `P256` or `P384` | `subtle.sign`, `subtle.verify` |
 
 ## Differences from swift-crypto
 
 - Everything except random bytes is `async`, because Web Crypto returns promises. This is not a drop-in replacement for CryptoKit or swift-crypto.
 - Data is `[UInt8]`. The library does not import Foundation.
 - `AES.GCM.SealedBox.combined` uses the same layout (nonce, ciphertext, tag), so data can move between them.
+- ECDSA signatures are `[UInt8]` in the form of `rawRepresentation`. There is no DER form.
 - Keys are non-extractable `CryptoKey` objects. The bytes you pass in still live in the memory of your module.
 - Keys are not `Sendable`, because a JavaScript object belongs to the thread that created it.
 
