@@ -54,7 +54,7 @@ public enum AES {
       public init(data: [UInt8]) async throws(WebCryptoError) {
         guard [16, 24, 32].contains(data.count) else { throw .invalidKeySize(data.count) }
         key = try await Host.subtleObject(
-          "importKey", ["raw", JSUint8Array(data), "AES-GCM", false, ["encrypt", "decrypt"]])
+          "importKey", ["raw", JSUint8Array(data).jsValue, "AES-GCM", false, ["encrypt", "decrypt"]])
       }
 
       /// Omit `nonce` to use a random one.
@@ -66,7 +66,7 @@ public enum AES {
         let used: Nonce
         if let nonce { used = nonce } else { used = try Nonce() }
         let sealed = try await Host.subtleBytes(
-          "encrypt", [parameters(used, additionalData), key, JSUint8Array(plaintext)])
+          "encrypt", [parameters(used, additionalData), key, JSUint8Array(plaintext).jsValue])
         return try SealedBox(
           nonce: used, ciphertext: Array(sealed.dropLast(tagByteCount)), tag: Array(sealed.suffix(tagByteCount)))
       }
@@ -77,7 +77,7 @@ public enum AES {
       ) async throws(WebCryptoError) -> [UInt8] {
         do {
           return try await Host.subtleBytes(
-            "decrypt", [parameters(box.nonce, additionalData), key, JSUint8Array(box.ciphertext + box.tag)])
+            "decrypt", [parameters(box.nonce, additionalData), key, JSUint8Array(box.ciphertext + box.tag).jsValue])
         } catch .operationFailed(name: "OperationError", _) {
           throw .authenticationFailure
         }
@@ -85,7 +85,7 @@ public enum AES {
 
       private func parameters(_ nonce: Nonce, _ additionalData: [UInt8]) -> JSObject {
         Host.object([
-          "name": "AES-GCM", "iv": JSUint8Array(nonce.bytes), "additionalData": JSUint8Array(additionalData),
+          "name": "AES-GCM", "iv": JSUint8Array(nonce.bytes).jsValue, "additionalData": JSUint8Array(additionalData).jsValue,
           "tagLength": tagByteCount * 8,
         ])
       }
